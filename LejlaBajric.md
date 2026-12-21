@@ -82,7 +82,7 @@ Ručni proračun:
 
 ### 1.3. Diskusija kvaliteta koda
 
-**Kratka analiza (maksimalno 3 rečenice):** Kompleksnost 12 je u rasponu 10–20, u kojem se preporučuje pojačana kontrola i podjela modula, a indeks održavanja 47 je po skali sa predavanja (< 65) težak za održavanje, iako ga Visual Studio označava zeleno. Metoda istovremeno validira, filtrira, broji, računa težine i koriguje prosjek, a ugniježđena petlja dodatno otežava razumijevanje. Za pokrivanje svih nezavisnih puteva potrebno je najmanje 12 testova, pa je metoda dobar kandidat za refaktoring.
+**Kratka analiza:** Kompleksnost je 12, što je po predavanju između 10 i 20, pa bi metodu trebalo podijeliti. MI je 47, što je po skali sa predavanja teško za održavanje, iako Visual Studio pokazuje zeleno. Metoda radi previše stvari odjednom i ima petlju u petlji, pa je za sve nezavisne puteve trebalo 12 testova.
 
 ---
 
@@ -182,7 +182,7 @@ Između snapshota je prošlo 0,29 s. Memorija procesa više ne raste (oko 14 MB)
 
 **Git commit hash sa implementiranim promjenama:** `adff4f0`
 
-**Kratka analiza (maksimalno 4 rečenice):** Metoda je poslije tuninga oko 104 puta brža (6609.6 → 63.6 µs), a najviše je doprinio suplementarni indeks, koji uklanja ugniježđenu petlju, uz malu trajnu memoriju za sam indeks u servisu. Unswitching ovdje nije donio ubrzanje (razlika od 3,5 % je vjerovatno odstupanje mjerenja), jer gotovo sve vrijeme odlazi na ugniježđenu petlju, dok je jamming uklonio pomoćnu listu i spustio alokaciju sa 4416 B na 0 B. V(G) se mijenjao 12 → 13 → 11 → 12: unswitching duplira petlju, indeks uklanja petlju i `if`, a jamming uklanja globalnu petlju, ali dodaje dva `if` iskaza. MI je pao sa 47 na 45 jer je kod duži (53 → 60 linija) i ima dvije slične grane, pa je bolja brzina plaćena slabijom održivošću.
+**Kratka analiza:** Najviše je pomogao suplementarni indeks, jer više nema petlje u petlji, i vrijeme je palo sa 6841.4 na 278.7 µs. Unswitching nije ubrzao metodu, a mala razlika je vjerovatno zbog samog mjerenja. Jamming je uklonio pomoćnu listu, pa je memorija pala sa 4416 B na 0 B, a metoda je na kraju oko 104 puta brža nego na početku. V(G) je na kraju opet 12 jer su neke petlje uklonjene, a neki if-ovi dodani, dok je MI pao sa 47 na 45 jer je kod duži i ima dvije slične grane.
 
 ---
 
@@ -229,4 +229,4 @@ Sa izdvojenim metodama konačna verzija ima ukupno 50 linija, umjesto 60. Vrijem
 
 ### 4.3. Zaključak o refaktoringu
 
-**Kratka analiza (maksimalno 3 rečenice):** Logika je podijeljena na male metode sa po jednom odgovornošću, pa glavna metoda čita kao opis algoritma, a V(G) joj je pao sa 12 na 2 i MI porastao sa 45 na 66. Odluke nisu nestale nego su raspoređene, tako da nijedna metoda konačne verzije nema V(G) veći od 4. Svih 15 regresijskih testova (`ProsjecnaOcjenaVerzijeTests`) prolazi, pa ponašanje metode nije promijenjeno.
+***Kratka analiza:** Podijelila sam metodu na više manjih, pa je V(G) glavne metode pao sa 12 na 2, a MI porastao sa 45 na 66. Uslovi nisu nestali, nego su raspoređeni po metodama, a najveći V(G) je sada 4. Svih 15 regresijskih testova prolazi, znači da metoda i dalje daje iste rezultate.
