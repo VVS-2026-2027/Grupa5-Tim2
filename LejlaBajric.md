@@ -42,7 +42,7 @@ Ručni proračun:
 
 **Rukom nacrtan kontrolni graf (CFG):**
 
-![Kontrolni graf](dodatak_izvjestaju/LejlaBajric/kontrolni-graf.jpg)
+![Kontrolni graf](dodatak_izvjestaju/LejlaBajric/kontrolni-graf.jpeg)
 
 | Čvor | Kod | Čvor | Kod |
 |:-:|---|:-:|---|
