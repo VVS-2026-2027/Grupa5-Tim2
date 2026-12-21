@@ -11,10 +11,17 @@ namespace DigitalniKlubCitalaca.Services
 
         private readonly Dictionary<(int KorisnikId, int KnjigaId), int> _ocjene = new Dictionary<(int, int), int>();
 
+        // Suplementarni indeks (code tuning 2): broj ocjena koje je dao svaki korisnik.
+        private readonly Dictionary<int, int> _brojOcjenaPoKorisniku = new Dictionary<int, int>();
+
         public void Ocijeni(int korisnikId, int knjigaId, int ocjena)
         {
             if (ocjena < MinOcjena || ocjena > MaxOcjena)
                 throw new ArgumentOutOfRangeException(nameof(ocjena), $"Ocjena mora biti između {MinOcjena} i {MaxOcjena}.");
+
+            // Pomoćni indeks se uvećava samo za novu ocjenu, ne i kad korisnik mijenja postojeću.
+            if (!_ocjene.ContainsKey((korisnikId, knjigaId)))
+                _brojOcjenaPoKorisniku[korisnikId] = _brojOcjenaPoKorisniku.GetValueOrDefault(korisnikId) + 1;
 
             _ocjene[(korisnikId, knjigaId)] = ocjena;
         }
