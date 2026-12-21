@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- Odmah puna optimizacija, da rezultati ne zavise od redoslijeda mjerenja -->
+    <TieredCompilation>false</TieredCompilation>
+  </PropertyGroup>
+
+  <!-- Mjeri se isti izvorni kod kao u aplikaciji, bez pokretanja web dijela -->
+  <ItemGroup>
+    <Compile Include="..\DigitalniKlubCitalaca\Services\OcjenaService*.cs" LinkBase="Services" />
+  </ItemGroup>
+
+</Project>
