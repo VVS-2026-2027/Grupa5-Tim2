@@ -36,35 +36,56 @@ namespace DigitalniKlubCitalaca.Services
 
         public int BrojGlasova(int knjigaId) => _glasovi.Count(g => g.KnjigaId == knjigaId);
 
+        private const int MaksimalniPocetniKapacitet = 128;
+
         public int? Pobjednik()
         {
             if (_glasovi.Count == 0)
                 return null;
 
-            var brojGlasova = new Dictionary<int, int>(
-    Math.Min(_glasovi.Count, 128));
+            var glasoviPoKnjigama = PrebrojGlasove();
+
+            return OdrediPobjednika(glasoviPoKnjigama);
+        }
+
+        private Dictionary<int, int> PrebrojGlasove()
+        {
+            var glasoviPoKnjigama = new Dictionary<int, int>(
+                Math.Min(_glasovi.Count, MaksimalniPocetniKapacitet));
 
             foreach (var glas in _glasovi)
             {
-                if (brojGlasova.TryGetValue(glas.KnjigaId, out int broj))
-                    brojGlasova[glas.KnjigaId] = broj + 1;
+                if (glasoviPoKnjigama.TryGetValue(
+                    glas.KnjigaId, out int trenutniBrojGlasova))
+                {
+                    glasoviPoKnjigama[glas.KnjigaId] =
+                        trenutniBrojGlasova + 1;
+                }
                 else
-                    brojGlasova[glas.KnjigaId] = 1;
+                {
+                    glasoviPoKnjigama[glas.KnjigaId] = 1;
+                }
             }
 
+            return glasoviPoKnjigama;
+        }
+
+        private int? OdrediPobjednika(
+            Dictionary<int, int> glasoviPoKnjigama)
+        {
             int? pobjednik = null;
-            int maxGlasova = 0;
+            int maksimalniBrojGlasova = 0;
             bool nerijeseno = false;
 
-            foreach (var knjiga in brojGlasova)
+            foreach (var knjiga in glasoviPoKnjigama)
             {
-                if (knjiga.Value > maxGlasova)
+                if (knjiga.Value > maksimalniBrojGlasova)
                 {
-                    maxGlasova = knjiga.Value;
+                    maksimalniBrojGlasova = knjiga.Value;
                     pobjednik = knjiga.Key;
                     nerijeseno = false;
                 }
-                else if (knjiga.Value == maxGlasova)
+                else if (knjiga.Value == maksimalniBrojGlasova)
                 {
                     nerijeseno = true;
                 }
