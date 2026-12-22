@@ -38,14 +38,47 @@ namespace DigitalniKlubCitalaca.Services
 
         public int? Pobjednik()
         {
-            if (_glasovi.Count == 0) return null;
-            var rezultati = _glasovi.GroupBy(g => g.KnjigaId)
-                .Select(g => new { KnjigaId = g.Key, Glasova = g.Count() })
-                .OrderByDescending(r => r.Glasova)
-                .ToList();
-            if (rezultati.Count > 1 && rezultati[0].Glasova == rezultati[1].Glasova)
+            if (_glasovi.Count == 0)
                 return null;
-            return rezultati[0].KnjigaId;
+
+            var knjige = new List<int>();
+
+            foreach (var glas in _glasovi)
+            {
+                if (!knjige.Contains(glas.KnjigaId))
+                    knjige.Add(glas.KnjigaId);
+            }
+
+            int? pobjednik = null;
+            int maxGlasova = 0;
+            bool nerijeseno = false;
+
+            foreach (int knjigaId in knjige)
+            {
+                int brojGlasova = 0;
+
+                foreach (var glas in _glasovi)
+                {
+                    if (glas.KnjigaId == knjigaId)
+                        brojGlasova++;
+                }
+
+                if (brojGlasova > maxGlasova)
+                {
+                    maxGlasova = brojGlasova;
+                    pobjednik = knjigaId;
+                    nerijeseno = false;
+                }
+                else if (brojGlasova == maxGlasova)
+                {
+                    nerijeseno = true;
+                }
+            }
+
+            if (nerijeseno)
+                return null;
+
+            return pobjednik;
         }
     }
 }
