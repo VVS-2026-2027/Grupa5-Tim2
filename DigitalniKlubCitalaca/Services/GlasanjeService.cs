@@ -45,8 +45,8 @@ namespace DigitalniKlubCitalaca.Services
 
             foreach (var glas in _glasovi)
             {
-                if (brojGlasova.ContainsKey(glas.KnjigaId))
-                    brojGlasova[glas.KnjigaId]++;
+                if (brojGlasova.TryGetValue(glas.KnjigaId, out int broj))
+                    brojGlasova[glas.KnjigaId] = broj + 1;
                 else
                     brojGlasova[glas.KnjigaId] = 1;
             }
