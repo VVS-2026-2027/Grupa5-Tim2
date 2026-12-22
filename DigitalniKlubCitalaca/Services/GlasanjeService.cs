@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -86,6 +86,169 @@ namespace DigitalniKlubCitalaca.Services
                     nerijeseno = false;
                 }
                 else if (knjiga.Value == maksimalniBrojGlasova)
+                {
+                    nerijeseno = true;
+                }
+            }
+
+            if (nerijeseno)
+                return null;
+
+            return pobjednik;
+        }
+
+        public int? Pobjednik0()
+        {
+            if (_glasovi.Count == 0)
+                return null;
+
+            var knjige = new List<int>();
+
+            foreach (var glas in _glasovi)
+            {
+                if (!knjige.Contains(glas.KnjigaId))
+                    knjige.Add(glas.KnjigaId);
+            }
+
+            int? pobjednik = null;
+            int maxGlasova = 0;
+            bool nerijeseno = false;
+
+            foreach (int knjigaId in knjige)
+            {
+                int brojGlasova = 0;
+
+                foreach (var glas in _glasovi)
+                {
+                    if (glas.KnjigaId == knjigaId)
+                        brojGlasova++;
+                }
+
+                if (brojGlasova > maxGlasova)
+                {
+                    maxGlasova = brojGlasova;
+                    pobjednik = knjigaId;
+                    nerijeseno = false;
+                }
+                else if (brojGlasova == maxGlasova)
+                {
+                    nerijeseno = true;
+                }
+            }
+
+            if (nerijeseno)
+                return null;
+
+            return pobjednik;
+        }
+
+        public int? Pobjednik1()
+        {
+            if (_glasovi.Count == 0)
+                return null;
+
+            var brojGlasova = new Dictionary<int, int>();
+
+            foreach (var glas in _glasovi)
+            {
+                if (brojGlasova.ContainsKey(glas.KnjigaId))
+                    brojGlasova[glas.KnjigaId]++;
+                else
+                    brojGlasova[glas.KnjigaId] = 1;
+            }
+
+            int? pobjednik = null;
+            int maxGlasova = 0;
+            bool nerijeseno = false;
+
+            foreach (var knjiga in brojGlasova)
+            {
+                if (knjiga.Value > maxGlasova)
+                {
+                    maxGlasova = knjiga.Value;
+                    pobjednik = knjiga.Key;
+                    nerijeseno = false;
+                }
+                else if (knjiga.Value == maxGlasova)
+                {
+                    nerijeseno = true;
+                }
+            }
+
+            if (nerijeseno)
+                return null;
+
+            return pobjednik;
+        }
+
+        public int? Pobjednik2()
+        {
+            if (_glasovi.Count == 0)
+                return null;
+
+            var brojGlasova = new Dictionary<int, int>();
+
+            foreach (var glas in _glasovi)
+            {
+                if (brojGlasova.TryGetValue(glas.KnjigaId, out int broj))
+                    brojGlasova[glas.KnjigaId] = broj + 1;
+                else
+                    brojGlasova[glas.KnjigaId] = 1;
+            }
+
+            int? pobjednik = null;
+            int maxGlasova = 0;
+            bool nerijeseno = false;
+
+            foreach (var knjiga in brojGlasova)
+            {
+                if (knjiga.Value > maxGlasova)
+                {
+                    maxGlasova = knjiga.Value;
+                    pobjednik = knjiga.Key;
+                    nerijeseno = false;
+                }
+                else if (knjiga.Value == maxGlasova)
+                {
+                    nerijeseno = true;
+                }
+            }
+
+            if (nerijeseno)
+                return null;
+
+            return pobjednik;
+        }
+
+        public int? Pobjednik3()
+        {
+            if (_glasovi.Count == 0)
+                return null;
+
+            var brojGlasova = new Dictionary<int, int>(
+    Math.Min(_glasovi.Count, 128));
+
+            foreach (var glas in _glasovi)
+            {
+                if (brojGlasova.TryGetValue(glas.KnjigaId, out int broj))
+                    brojGlasova[glas.KnjigaId] = broj + 1;
+                else
+                    brojGlasova[glas.KnjigaId] = 1;
+            }
+
+            int? pobjednik = null;
+            int maxGlasova = 0;
+            bool nerijeseno = false;
+
+            foreach (var knjiga in brojGlasova)
+            {
+                if (knjiga.Value > maxGlasova)
+                {
+                    maxGlasova = knjiga.Value;
+                    pobjednik = knjiga.Key;
+                    nerijeseno = false;
+                }
+                else if (knjiga.Value == maxGlasova)
                 {
                     nerijeseno = true;
                 }

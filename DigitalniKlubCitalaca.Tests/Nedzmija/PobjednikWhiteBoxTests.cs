@@ -31,14 +31,14 @@ namespace DigitalniKlubCitalaca.Tests
             }
         }
 
-        // TC-01
+        // TC-01: Statement i Branch coverage - nema glasova.
         [TestMethod]
         public void Pobjednik_BezGlasova()
         {
             Assert.IsNull(_servis.Pobjednik());
         }
 
-        // TC-02
+        // TC-02: Loop i Condition coverage - jedna iteracija petlji.
         [TestMethod]
         public void Pobjednik_JedanGlas()
         {
@@ -47,7 +47,7 @@ namespace DigitalniKlubCitalaca.Tests
             Assert.AreEqual(1, _servis.Pobjednik());
         }
 
-        // TC-03
+        // TC-03: Branch i Loop coverage - ponavljanje identifikatora knjige.
         [TestMethod]
         public void Pobjednik_ViseGlasovaZaIstuKnjigu()
         {
@@ -56,7 +56,7 @@ namespace DigitalniKlubCitalaca.Tests
             Assert.AreEqual(1, _servis.Pobjednik());
         }
 
-        // TC-04
+        // TC-04: Branch i Condition coverage - nerijesen rezultat.
         [TestMethod]
         public void Pobjednik_DvijeKnjigeNerijeseno()
         {
@@ -65,7 +65,7 @@ namespace DigitalniKlubCitalaca.Tests
             Assert.IsNull(_servis.Pobjednik());
         }
 
-        // TC-05
+        // TC-05: Branch i Data flow coverage - zadrzavanje maksimuma.
         [TestMethod]
         public void Pobjednik_PrvaKnjigaPobjedjuje()
         {
@@ -74,7 +74,7 @@ namespace DigitalniKlubCitalaca.Tests
             Assert.AreEqual(1, _servis.Pobjednik());
         }
 
-        // TC-06
+        // TC-06: Data flow coverage - promjena trenutnog pobjednika.
         [TestMethod]
         public void Pobjednik_DrugaKnjigaPobjedjuje()
         {
@@ -83,7 +83,7 @@ namespace DigitalniKlubCitalaca.Tests
             Assert.AreEqual(2, _servis.Pobjednik());
         }
 
-        // TC-07
+        // TC-07: Loop coverage - obrada tri razlicite knjige.
         [TestMethod]
         public void Pobjednik_TriKnjigeNerijeseno()
         {
@@ -92,7 +92,7 @@ namespace DigitalniKlubCitalaca.Tests
             Assert.IsNull(_servis.Pobjednik());
         }
 
-        // TC-08
+        // TC-08: Data flow coverage - ponistavanje nerijesenog rezultata.
         [TestMethod]
         public void Pobjednik_PonistavanjeNerijesenogRezultata()
         {
@@ -101,7 +101,7 @@ namespace DigitalniKlubCitalaca.Tests
             Assert.AreEqual(3, _servis.Pobjednik());
         }
 
-        // TC-09
+        // TC-09: Data flow coverage - naknadno izjednacenje.
         [TestMethod]
         public void Pobjednik_NaknadnoIzjednacenje()
         {
@@ -110,7 +110,7 @@ namespace DigitalniKlubCitalaca.Tests
             Assert.IsNull(_servis.Pobjednik());
         }
 
-        // TC-10
+        // TC-10: Data flow coverage - ocuvanje postojeceg pobjednika.
         [TestMethod]
         public void Pobjednik_ZadrzavanjePobjednika()
         {
