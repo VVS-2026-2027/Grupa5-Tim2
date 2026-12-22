@@ -41,7 +41,8 @@ namespace DigitalniKlubCitalaca.Services
             if (_glasovi.Count == 0)
                 return null;
 
-            var brojGlasova = new Dictionary<int, int>();
+            var brojGlasova = new Dictionary<int, int>(
+    Math.Min(_glasovi.Count, 128));
 
             foreach (var glas in _glasovi)
             {
