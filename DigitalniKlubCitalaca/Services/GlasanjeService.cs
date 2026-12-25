@@ -34,7 +34,63 @@ namespace DigitalniKlubCitalaca.Services
                 throw new InvalidOperationException("Član je već glasao.");
         }
 
-        public int BrojGlasova(int knjigaId) => _glasovi.Count(g => g.KnjigaId == knjigaId);
+        public int BrojGlasova(int knjigaId)
+        {
+            return BrojGlasova(knjigaId, null, out _);
+        }
+
+        public int BrojGlasova(int knjigaId,
+            IReadOnlyCollection<int>? odabraniClanovi,
+            out double procenat)
+        {
+            procenat = 0;
+
+            if (_glasovi.Count == 0 ||
+                (odabraniClanovi != null && odabraniClanovi.Count == 0))
+            {
+                return 0;
+            }
+
+            var relevantniGlasovi = new List<(int ClanId, int KnjigaId)>();
+
+            foreach (var glas in _glasovi)
+            {
+                if (odabraniClanovi == null)
+                {
+                    relevantniGlasovi.Add(glas);
+                }
+                else
+                {
+                    foreach (int clanId in odabraniClanovi)
+                    {
+                        if (clanId == glas.ClanId)
+                        {
+                            relevantniGlasovi.Add(glas);
+                            break;
+                        }
+                    }
+                }
+            }
+
+            if (relevantniGlasovi.Count == 0)
+            {
+                return 0;
+            }
+
+            int brojGlasova = 0;
+
+            foreach (var glas in relevantniGlasovi)
+            {
+                if (glas.KnjigaId == knjigaId)
+                {
+                    brojGlasova++;
+                }
+            }
+
+            procenat = 100.0 * brojGlasova / relevantniGlasovi.Count;
+
+            return brojGlasova;
+        }
 
         private const int MaksimalniPocetniKapacitet = 128;
 
