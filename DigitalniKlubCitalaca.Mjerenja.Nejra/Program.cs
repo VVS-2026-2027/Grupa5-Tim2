@@ -26,9 +26,9 @@ var odabraniClanovi = clanovi
     .Where(id => id % 2 == 0)
     .ToArray();
 
-MetodaBrojGlasova metoda = servis.BrojGlasova2;
+MetodaBrojGlasova metoda = servis.BrojGlasova3;
 
-Console.WriteLine("=== BrojGlasova - TUNING 2 ===");
+Console.WriteLine("=== BrojGlasova - TUNING 3 ===");
 Console.WriteLine($"Broj glasova: {brojClanova}");
 Console.WriteLine($"Poziva po mjerenju: {brojPoziva}");
 Console.WriteLine($"Broj ponavljanja: {brojPonavljanja}");

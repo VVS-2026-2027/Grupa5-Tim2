@@ -96,8 +96,8 @@ namespace DigitalniKlubCitalaca.Services
     IReadOnlyCollection<int>? odabraniClanovi,
     out double procenat)
         {
-            return BrojGlasova2(
-                    knjigaId, odabraniClanovi, out procenat);
+            return BrojGlasova3(
+                knjigaId, odabraniClanovi, out procenat);
         }
 
         // Code tuning 1: efikasnija struktura podataka - HashSet.
@@ -184,6 +184,71 @@ namespace DigitalniKlubCitalaca.Services
                 if (glas.KnjigaId == knjigaId)
                 {
                     brojGlasova++;
+                }
+            }
+
+            if (ukupnoRelevantnih == 0)
+            {
+                return 0;
+            }
+
+            procenat = 100.0 * brojGlasova / ukupnoRelevantnih;
+
+            return brojGlasova;
+        }
+
+        // Code tuning 3: izmjestanje uslova iz petlje.
+        public int BrojGlasova3(
+            int knjigaId,
+            IReadOnlyCollection<int>? odabraniClanovi,
+            out double procenat)
+        {
+            procenat = 0;
+
+            if (_glasovi.Count == 0)
+            {
+                return 0;
+            }
+
+            int brojGlasova = 0;
+            int ukupnoRelevantnih;
+
+            if (odabraniClanovi == null)
+            {
+                ukupnoRelevantnih = _glasovi.Count;
+
+                foreach (var glas in _glasovi)
+                {
+                    if (glas.KnjigaId == knjigaId)
+                    {
+                        brojGlasova++;
+                    }
+                }
+            }
+            else
+            {
+                if (odabraniClanovi.Count == 0)
+                {
+                    return 0;
+                }
+
+                var skupClanova = new HashSet<int>(odabraniClanovi);
+
+                ukupnoRelevantnih = 0;
+
+                foreach (var glas in _glasovi)
+                {
+                    if (!skupClanova.Contains(glas.ClanId))
+                    {
+                        continue;
+                    }
+
+                    ukupnoRelevantnih++;
+
+                    if (glas.KnjigaId == knjigaId)
+                    {
+                        brojGlasova++;
+                    }
                 }
             }
 
