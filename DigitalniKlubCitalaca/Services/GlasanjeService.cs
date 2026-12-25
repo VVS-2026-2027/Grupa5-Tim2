@@ -39,7 +39,7 @@ namespace DigitalniKlubCitalaca.Services
             return BrojGlasova(knjigaId, null, out _);
         }
 
-        public int BrojGlasova(int knjigaId,
+        public int BrojGlasova0(int knjigaId,
             IReadOnlyCollection<int>? odabraniClanovi,
             out double procenat)
         {
@@ -91,7 +91,64 @@ namespace DigitalniKlubCitalaca.Services
 
             return brojGlasova;
         }
+        public int BrojGlasova(
+    int knjigaId,
+    IReadOnlyCollection<int>? odabraniClanovi,
+    out double procenat)
+        {
+            return BrojGlasova1(
+                knjigaId, odabraniClanovi, out procenat);
+        }
 
+        // Code tuning 1: efikasnija struktura podataka - HashSet.
+        public int BrojGlasova1(
+            int knjigaId,
+            IReadOnlyCollection<int>? odabraniClanovi,
+            out double procenat)
+        {
+            procenat = 0;
+
+            if (_glasovi.Count == 0 ||
+                (odabraniClanovi != null && odabraniClanovi.Count == 0))
+            {
+                return 0;
+            }
+
+            var skupClanova = odabraniClanovi == null
+                ? null
+                : new HashSet<int>(odabraniClanovi);
+
+            var relevantniGlasovi =
+                new List<(int ClanId, int KnjigaId)>();
+
+            foreach (var glas in _glasovi)
+            {
+                if (skupClanova == null ||
+                    skupClanova.Contains(glas.ClanId))
+                {
+                    relevantniGlasovi.Add(glas);
+                }
+            }
+
+            if (relevantniGlasovi.Count == 0)
+            {
+                return 0;
+            }
+
+            int brojGlasova = 0;
+
+            foreach (var glas in relevantniGlasovi)
+            {
+                if (glas.KnjigaId == knjigaId)
+                {
+                    brojGlasova++;
+                }
+            }
+
+            procenat = 100.0 * brojGlasova / relevantniGlasovi.Count;
+
+            return brojGlasova;
+        }
         private const int MaksimalniPocetniKapacitet = 128;
 
         public int? Pobjednik()

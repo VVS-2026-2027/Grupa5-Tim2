@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
@@ -26,9 +26,9 @@ var odabraniClanovi = clanovi
     .Where(id => id % 2 == 0)
     .ToArray();
 
-MetodaBrojGlasova metoda = servis.BrojGlasova;
+MetodaBrojGlasova metoda = servis.BrojGlasova1;
 
-Console.WriteLine("=== BrojGlasova - BASELINE ===");
+Console.WriteLine("=== BrojGlasova - TUNING 1 ===");
 Console.WriteLine($"Broj glasova: {brojClanova}");
 Console.WriteLine($"Poziva po mjerenju: {brojPoziva}");
 Console.WriteLine($"Broj ponavljanja: {brojPonavljanja}");
