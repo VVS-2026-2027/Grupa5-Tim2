@@ -107,7 +107,7 @@ kontroler.ControllerContext = new ControllerContext
 Console.WriteLine("========================================");
 Console.WriteLine("VVS - PROJEKAT 2");
 Console.WriteLine("Metoda: DostupneGrupe");
-Console.WriteLine("Verzija: Pocetna (Baseline)");
+Console.WriteLine("Verzija: Tuning 1 - Caching");
 Console.WriteLine("========================================");
 Console.WriteLine($"Broj grupa: {brojGrupa}");
 Console.WriteLine($"Zagrijavanje: {zagrijavanje}");
@@ -116,7 +116,7 @@ Console.WriteLine($"Broj pokretanja: {brojPokretanja}");
 // Zagrijavanje prije stvarnog mjerenja.
 for (int i = 0; i < zagrijavanje; i++)
 {
-    await kontroler.DostupneGrupe(null, null);
+    await kontroler.DostupneGrupe1(null, null);
 }
 
 // Priprema prije mjerenja.
@@ -132,7 +132,7 @@ stopwatch.Start();
 
 for (int i = 0; i < brojPokretanja; i++)
 {
-    await kontroler.DostupneGrupe(null, null);
+    await kontroler.DostupneGrupe1(null, null);
 }
 
 stopwatch.Stop();

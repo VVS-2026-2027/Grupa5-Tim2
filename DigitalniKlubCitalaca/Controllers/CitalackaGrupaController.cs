@@ -113,6 +113,85 @@ namespace DigitalniKlubCitalaca.Controllers
     return View(dostupneGrupe);
 }
 
+[NonAction]
+public async Task<IActionResult> DostupneGrupe1(
+    string? regija, string? zanr)
+{
+    var korisnik = await _userManager.GetUserAsync(User);
+
+    if (korisnik == null)
+        return RedirectToPage("/Account/Login",
+            new { area = "Identity" });
+
+    var mojeGrupe = await _context.ClanstvaGrupe
+        .Where(c => c.KorisnikId == korisnik.Id)
+        .Select(c => c.GrupaId)
+        .ToListAsync();
+
+    var mojiZahtjevi = await _context.ZahtjeviZaPristup
+        .Where(z => z.KorisnikId == korisnik.Id &&
+                    z.StatusZahtjeva == StatusZahtjeva.na_cekanju)
+        .Select(z => z.GrupaId)
+        .ToListAsync();
+
+    var dostupneGrupeQuery = _context.CitalackeGrupe
+        .Where(g => !mojeGrupe.Contains(g.GrupaId) &&
+                    !mojiZahtjevi.Contains(g.GrupaId))
+        .AsQueryable();
+
+    ViewBag.Regije = await dostupneGrupeQuery
+        .Where(g => !string.IsNullOrWhiteSpace(g.Regija))
+        .Select(g => g.Regija)
+        .Distinct()
+        .OrderBy(r => r)
+        .ToListAsync();
+
+    ViewBag.Zanrovi = await dostupneGrupeQuery
+        .Where(g => !string.IsNullOrWhiteSpace(g.Zanr))
+        .Select(g => g.Zanr)
+        .Distinct()
+        .OrderBy(z => z)
+        .ToListAsync();
+
+    if (!string.IsNullOrWhiteSpace(regija))
+    {
+        dostupneGrupeQuery = dostupneGrupeQuery
+            .Where(g => g.Regija == regija);
+    }
+
+    if (!string.IsNullOrWhiteSpace(zanr))
+    {
+        dostupneGrupeQuery = dostupneGrupeQuery
+            .Where(g => g.Zanr == zanr);
+    }
+
+    ViewBag.OdabranaRegija = regija;
+    ViewBag.OdabraniZanr = zanr;
+
+    var dostupneGrupe = await dostupneGrupeQuery.ToListAsync();
+
+    // Tuning 1: eliminacija redundantnih pristupa
+    int brojGrupa = dostupneGrupe.Count;
+
+    for (int i = 1; i < brojGrupa; i++)
+    {
+        var trenutnaGrupa = dostupneGrupe[i];
+        var trenutniDatum = trenutnaGrupa.DatumKreiranja;
+
+        int j = i - 1;
+
+        while (j >= 0 &&
+               dostupneGrupe[j].DatumKreiranja < trenutniDatum)
+        {
+            dostupneGrupe[j + 1] = dostupneGrupe[j];
+            j--;
+        }
+
+        dostupneGrupe[j + 1] = trenutnaGrupa;
+    }
+
+    return View(dostupneGrupe);
+}
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> PridruziSe(int id)
