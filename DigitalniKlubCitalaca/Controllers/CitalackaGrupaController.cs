@@ -377,6 +377,124 @@ public async Task<IActionResult> DostupneGrupe3(
 
     return View(dostupneGrupe);
 }
+
+[NonAction]
+public async Task<IActionResult> DostupneGrupeRefaktorisana(
+    string? regija, string? zanr)
+{
+    var korisnik = await _userManager.GetUserAsync(User);
+
+    if (korisnik == null)
+        return RedirectToPage("/Account/Login",
+            new { area = "Identity" });
+
+    var iskljuceneGrupe = await DajIskljuceneGrupe(korisnik.Id);
+
+    var dostupneGrupeQuery = _context.CitalackeGrupe
+        .Where(g => !iskljuceneGrupe.Contains(g.GrupaId))
+        .AsQueryable();
+
+    ViewBag.Regije = await dostupneGrupeQuery
+        .Where(g => !string.IsNullOrWhiteSpace(g.Regija))
+        .Select(g => g.Regija)
+        .Distinct()
+        .OrderBy(r => r)
+        .ToListAsync();
+
+    ViewBag.Zanrovi = await dostupneGrupeQuery
+        .Where(g => !string.IsNullOrWhiteSpace(g.Zanr))
+        .Select(g => g.Zanr)
+        .Distinct()
+        .OrderBy(z => z)
+        .ToListAsync();
+
+    if (!string.IsNullOrWhiteSpace(regija))
+    {
+        dostupneGrupeQuery = dostupneGrupeQuery
+            .Where(g => g.Regija == regija);
+    }
+
+    if (!string.IsNullOrWhiteSpace(zanr))
+    {
+        dostupneGrupeQuery = dostupneGrupeQuery
+            .Where(g => g.Zanr == zanr);
+    }
+
+    ViewBag.OdabranaRegija = regija;
+    ViewBag.OdabraniZanr = zanr;
+
+    var dostupneGrupe =
+        await dostupneGrupeQuery.ToListAsync();
+
+    // Zadrzana optimizacija iz Tuning 1
+    SortirajGrupePoDatumu(dostupneGrupe);
+
+    return View(dostupneGrupe);
+}
+
+private async Task<HashSet<int>> DajIskljuceneGrupe(
+    string korisnikId)
+{
+    var mojeGrupe = await _context.ClanstvaGrupe
+        .Where(c => c.KorisnikId == korisnikId)
+        .Select(c => c.GrupaId)
+        .ToListAsync();
+
+    var mojiZahtjevi = await _context.ZahtjeviZaPristup
+        .Where(z => z.KorisnikId == korisnikId &&
+                    z.StatusZahtjeva == StatusZahtjeva.na_cekanju)
+        .Select(z => z.GrupaId)
+        .ToListAsync();
+
+    // Tuning 2: HashSet - objedinjavanje identifikatora
+    var iskljuceneGrupe = mojeGrupe.ToHashSet();
+    iskljuceneGrupe.UnionWith(mojiZahtjevi);
+
+    return iskljuceneGrupe;
+}
+
+
+private static void SortirajGrupePoDatumu(
+    List<CitalackaGrupa> dostupneGrupe)
+{
+    int brojGrupa = dostupneGrupe.Count;
+
+    // Tuning 3: Binary Insertion Sort
+    for (int i = 1; i < brojGrupa; i++)
+    {
+        var trenutnaGrupa = dostupneGrupe[i];
+        var trenutniDatum = trenutnaGrupa.DatumKreiranja;
+
+        int donjaGranica = 0;
+        int gornjaGranica = i;
+
+        // Binarna pretraga pozicije za umetanje
+        while (donjaGranica < gornjaGranica)
+        {
+            int sredina = donjaGranica + (gornjaGranica - donjaGranica) / 2;
+
+            if (dostupneGrupe[sredina].DatumKreiranja
+                < trenutniDatum)
+            {
+                gornjaGranica = sredina;
+            }
+            else
+            {
+                donjaGranica = sredina + 1;
+            }
+        }
+
+        // Pomjeranje elemenata
+        for (int j = i; j > donjaGranica; j--)
+        {
+            dostupneGrupe[j] = dostupneGrupe[j - 1];
+        }
+
+        dostupneGrupe[donjaGranica] = trenutnaGrupa;
+    }
+
+}
+
         
         
         [HttpPost]
