@@ -91,13 +91,92 @@ namespace DigitalniKlubCitalaca.Services
 
             return brojGlasova;
         }
+        private const double FaktorProcenta = 100.0;
+
+        // Refaktorisana verzija metode BrojGlasova.
         public int BrojGlasova(
-    int knjigaId,
-    IReadOnlyCollection<int>? odabraniClanovi,
-    out double procenat)
+            int knjigaId,
+            IReadOnlyCollection<int>? odabraniClanovi,
+            out double procenat)
         {
-            return BrojGlasova3(
-                knjigaId, odabraniClanovi, out procenat);
+            procenat = 0;
+
+            if (_glasovi.Count == 0)
+            {
+                return 0;
+            }
+
+            int ukupnoRelevantnih;
+            int brojGlasova;
+
+            if (odabraniClanovi == null)
+            {
+                ukupnoRelevantnih = _glasovi.Count;
+
+                brojGlasova = PrebrojGlasoveBezFiltera(knjigaId);
+            }
+            else
+            {
+                if (odabraniClanovi.Count == 0)
+                {
+                    return 0;
+                }
+
+                brojGlasova = PrebrojGlasoveSaFilterom(
+                    knjigaId, odabraniClanovi, out ukupnoRelevantnih);
+            }
+
+            if (ukupnoRelevantnih == 0)
+            {
+                return 0;
+            }
+
+            procenat = FaktorProcenta * brojGlasova / ukupnoRelevantnih;
+
+            return brojGlasova;
+        }
+
+        private int PrebrojGlasoveBezFiltera(int knjigaId)
+        {
+            int brojGlasova = 0;
+
+            foreach (var glas in _glasovi)
+            {
+                if (glas.KnjigaId == knjigaId)
+                {
+                    brojGlasova++;
+                }
+            }
+
+            return brojGlasova;
+        }
+
+        private int PrebrojGlasoveSaFilterom(
+            int knjigaId,
+            IReadOnlyCollection<int> odabraniClanovi,
+            out int ukupnoRelevantnih)
+        {
+            var skupClanova = new HashSet<int>(odabraniClanovi);
+
+            ukupnoRelevantnih = 0;
+            int brojGlasova = 0;
+
+            foreach (var glas in _glasovi)
+            {
+                if (!skupClanova.Contains(glas.ClanId))
+                {
+                    continue;
+                }
+
+                ukupnoRelevantnih++;
+
+                if (glas.KnjigaId == knjigaId)
+                {
+                    brojGlasova++;
+                }
+            }
+
+            return brojGlasova;
         }
 
         // Code tuning 1: efikasnija struktura podataka - HashSet.
