@@ -276,6 +276,107 @@ public async Task<IActionResult> DostupneGrupe2(
 
     return View(dostupneGrupe);
 }
+
+[NonAction]
+public async Task<IActionResult> DostupneGrupe3(
+    string? regija, string? zanr)
+{
+    var korisnik = await _userManager.GetUserAsync(User);
+
+    if (korisnik == null)
+        return RedirectToPage("/Account/Login",
+            new { area = "Identity" });
+
+    var mojeGrupe = await _context.ClanstvaGrupe
+        .Where(c => c.KorisnikId == korisnik.Id)
+        .Select(c => c.GrupaId)
+        .ToListAsync();
+
+    var mojiZahtjevi = await _context.ZahtjeviZaPristup
+        .Where(z => z.KorisnikId == korisnik.Id &&
+                    z.StatusZahtjeva == StatusZahtjeva.na_cekanju)
+        .Select(z => z.GrupaId)
+        .ToListAsync();
+
+    // Tuning 2: HashSet - objedinjavanje identifikatora
+    var iskljuceneGrupe = mojeGrupe.ToHashSet();
+    iskljuceneGrupe.UnionWith(mojiZahtjevi);
+
+    var dostupneGrupeQuery = _context.CitalackeGrupe
+        .Where(g => !iskljuceneGrupe.Contains(g.GrupaId))
+        .AsQueryable();
+
+    ViewBag.Regije = await dostupneGrupeQuery
+        .Where(g => !string.IsNullOrWhiteSpace(g.Regija))
+        .Select(g => g.Regija)
+        .Distinct()
+        .OrderBy(r => r)
+        .ToListAsync();
+
+    ViewBag.Zanrovi = await dostupneGrupeQuery
+        .Where(g => !string.IsNullOrWhiteSpace(g.Zanr))
+        .Select(g => g.Zanr)
+        .Distinct()
+        .OrderBy(z => z)
+        .ToListAsync();
+
+    if (!string.IsNullOrWhiteSpace(regija))
+    {
+        dostupneGrupeQuery = dostupneGrupeQuery
+            .Where(g => g.Regija == regija);
+    }
+
+    if (!string.IsNullOrWhiteSpace(zanr))
+    {
+        dostupneGrupeQuery = dostupneGrupeQuery
+            .Where(g => g.Zanr == zanr);
+    }
+
+    ViewBag.OdabranaRegija = regija;
+    ViewBag.OdabraniZanr = zanr;
+
+    var dostupneGrupe =
+        await dostupneGrupeQuery.ToListAsync();
+
+    // Zadrzana optimizacija iz Tuning 1
+    int brojGrupa = dostupneGrupe.Count;
+
+    // Tuning 3: Binary Insertion Sort
+    for (int i = 1; i < brojGrupa; i++)
+    {
+        var trenutnaGrupa = dostupneGrupe[i];
+        var trenutniDatum = trenutnaGrupa.DatumKreiranja;
+
+        int lijevo = 0;
+        int desno = i;
+
+        // Binarna pretraga pozicije za umetanje
+        while (lijevo < desno)
+        {
+            int sredina = lijevo + (desno - lijevo) / 2;
+
+            if (dostupneGrupe[sredina].DatumKreiranja
+                < trenutniDatum)
+            {
+                desno = sredina;
+            }
+            else
+            {
+                lijevo = sredina + 1;
+            }
+        }
+
+        // Pomjeranje elemenata
+        for (int j = i; j > lijevo; j--)
+        {
+            dostupneGrupe[j] = dostupneGrupe[j - 1];
+        }
+
+        dostupneGrupe[lijevo] = trenutnaGrupa;
+    }
+
+    return View(dostupneGrupe);
+}
         
         
         [HttpPost]
