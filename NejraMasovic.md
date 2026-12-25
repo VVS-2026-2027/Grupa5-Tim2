@@ -212,5 +212,3 @@ Tabela prikazuje metrike glavne metode. Pomoćne metode `PrebrojGlasoveBezFilter
 ### 4.3. Zaključak o refaktoringu
 
 Refaktoringom je poboljšana čitljivost glavne metode, a indeks održavanja porastao je sa 51 na 59. Smanjenje njene kompleksnosti sa 10 na 5 rezultat je izdvajanja logike u dvije pomoćne metode, a ne uklanjanja svih odluka. U odnosu na početnu verziju, završno vrijeme izvršavanja smanjeno je za 58,27% bez filtera i 97,76% s filterom, uz zadržane uštede memorije. Nakon refaktoringa svih 501 testova je uspješno izvršeno, a 16 ciljanih testova pokriva 100% linija i grana glavne i obje pomoćne metode.
-
-AI alat korišten je kao pomoć u pripremi koda, testova i izvještaja.
