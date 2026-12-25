@@ -4,7 +4,6 @@
 - **Broj indeksa:** 19787
 - **Tim / Grupa:** Grupa 5 – Tim 2 (Digitalni klub čitalaca)
 - **Analizirana metoda:** `GlasanjeService.BrojGlasova()`
-- **Grana repozitorija:** `projekat-2`
 
 ---
 
