@@ -96,8 +96,8 @@ namespace DigitalniKlubCitalaca.Services
     IReadOnlyCollection<int>? odabraniClanovi,
     out double procenat)
         {
-            return BrojGlasova1(
-                knjigaId, odabraniClanovi, out procenat);
+            return BrojGlasova2(
+                    knjigaId, odabraniClanovi, out procenat);
         }
 
         // Code tuning 1: efikasnija struktura podataka - HashSet.
@@ -146,6 +146,53 @@ namespace DigitalniKlubCitalaca.Services
             }
 
             procenat = 100.0 * brojGlasova / relevantniGlasovi.Count;
+
+            return brojGlasova;
+        }
+
+        // Code tuning 2: spajanje petlji i uklanjanje privremene liste.
+        public int BrojGlasova2(
+            int knjigaId,
+            IReadOnlyCollection<int>? odabraniClanovi,
+            out double procenat)
+        {
+            procenat = 0;
+
+            if (_glasovi.Count == 0 ||
+                (odabraniClanovi != null && odabraniClanovi.Count == 0))
+            {
+                return 0;
+            }
+
+            var skupClanova = odabraniClanovi == null
+                ? null
+                : new HashSet<int>(odabraniClanovi);
+
+            int ukupnoRelevantnih = 0;
+            int brojGlasova = 0;
+
+            foreach (var glas in _glasovi)
+            {
+                if (skupClanova != null &&
+                    !skupClanova.Contains(glas.ClanId))
+                {
+                    continue;
+                }
+
+                ukupnoRelevantnih++;
+
+                if (glas.KnjigaId == knjigaId)
+                {
+                    brojGlasova++;
+                }
+            }
+
+            if (ukupnoRelevantnih == 0)
+            {
+                return 0;
+            }
+
+            procenat = 100.0 * brojGlasova / ukupnoRelevantnih;
 
             return brojGlasova;
         }
