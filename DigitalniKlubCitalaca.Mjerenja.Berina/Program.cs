@@ -1,9 +1,9 @@
-﻿using System.Diagnostics;
+using System.Diagnostics;
 using DigitalniKlubCitalaca.Services;
 
 // Mjerenje vremena i alocirane memorije za verzije metode TopKnjige.
 // Enter  -> tabela za sve verzije (Release)
-// 0 do 3 -> samo jedna verzija, za snapshot u Diagnostic Tools (Debug, F5)
+// 0 do 4 -> samo jedna verzija, za snapshot u Diagnostic Tools (Debug, F5)
 
 const int BrojPoziva = 1000;
 const int N = 50;
@@ -20,9 +20,10 @@ var verzije = new (string Naziv, Func<List<int>> Poziv)[]
     ("TopKnjige1 (HashSet)", () => servis.TopKnjige1(N, MinOcjena)),
     ("TopKnjige2 (jamming)", () => servis.TopKnjige2(N, MinOcjena)),
     ("TopKnjige3 (prekid)", () => servis.TopKnjige3(N, MinOcjena)),
+    ("Refaktoring3 (konacna)", () => servis.TopKnjigeRefaktoring3(N, MinOcjena)),
 };
 
-Console.Write("Verzija 0-3 za snapshot, ili Enter za sve: ");
+Console.Write("Verzija 0-4 za snapshot, ili Enter za sve: ");
 if (int.TryParse(Console.ReadLine(), out int izbor) && izbor >= 0 && izbor < verzije.Length)
     JednaVerzija(verzije[izbor].Naziv, verzije[izbor].Poziv);
 else

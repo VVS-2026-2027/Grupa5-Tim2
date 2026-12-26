@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using DigitalniKlubCitalaca.Services;
 
@@ -14,6 +14,9 @@ namespace DigitalniKlubCitalaca.Tests.Berina
             "Tuning1" => s.TopKnjige1(n, min),
             "Tuning2" => s.TopKnjige2(n, min),
             "Tuning3" => s.TopKnjige3(n, min),
+            "Refaktoring1" => s.TopKnjigeRefaktoring1(n, min),
+            "Refaktoring2" => s.TopKnjigeRefaktoring2(n, min),
+            "Refaktoring3" => s.TopKnjigeRefaktoring3(n, min),
             _ => throw new ArgumentException("Nepoznata verzija", nameof(verzija))
         };
 
@@ -31,6 +34,9 @@ namespace DigitalniKlubCitalaca.Tests.Berina
         [DataRow("Tuning1")]
         [DataRow("Tuning2")]
         [DataRow("Tuning3")]
+        [DataRow("Refaktoring1")]
+        [DataRow("Refaktoring2")]
+        [DataRow("Refaktoring3")]
         public void Verzija_VracaIstoKaoPocetna(string verzija)
         {
             var s = NapuniServis();
@@ -43,6 +49,9 @@ namespace DigitalniKlubCitalaca.Tests.Berina
         [DataRow("Tuning1")]
         [DataRow("Tuning2")]
         [DataRow("Tuning3")]
+        [DataRow("Refaktoring1")]
+        [DataRow("Refaktoring2")]
+        [DataRow("Refaktoring3")]
         public void Verzija_PogresniParametri_BacaIzuzetak(string verzija)
         {
             var s = new OcjenaService();
