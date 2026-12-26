@@ -11,9 +11,9 @@
 
 Početna metoda `TopKnjige(int n)` bila je jedan LINQ izraz sa kompleksnošću 1, bez petlji i if iskaza, pa je proširena prije početka rada. Proširena metoda je u fajlu `OcjenaService.TopKnjige.cs`, a stara je ostala nepromijenjena.
 
-Dodano je:
+Nova metoda ima ova četiri dijela:
 
-1. **Validacija parametara** (`if` sa složenim uslovom).
+1. **Provjera ulaza**: za `n` manji od 1 ili `minBrojOcjena` manji od 1 baca se izuzetak.
 2. **Računanje prosjeka i broja ocjena** svake knjige u petljama, umjesto LINQ-a.
 3. **Minimalan broj ocjena** (`minBrojOcjena`): knjiga sa premalo ocjena se ne rangira.
 4. **Rangiranje umetanjem**: knjige se porede po prosjeku, a kod istog prosjeka po broju ocjena. U listi ostaje najviše `n` knjiga.
@@ -62,7 +62,7 @@ Ručni proračun:
 
 ![Code Metrics - baseline](dodatak_izvjestaju/BerinaSabeta/metrike-baseline.png)
 
-**Raspisane putanje u kontrolnom grafu:** zbog petlji je ukupan broj putanja neograničen, pa su raspisane nezavisne putanje. Zapis `(5-6-7)x2` znači da se taj dio ponavlja dva puta.
+**Raspisane putanje u kontrolnom grafu:** metoda ima četiri petlje i broj prolaza zavisi od podataka, zato nisam mogla ispisati baš sve putanje, nego samo nezavisne. Oznaka `x2` iza zagrade znači dva uzastopna prolaza kroz te čvorove.
 
 | Put | Čvorovi | Test |
 |:-:|---|:-:|
@@ -103,7 +103,7 @@ Testovi su u `DigitalniKlubCitalaca.Tests/Berina/TopKnjigeWhiteBoxTests.cs`.
 | Data flow coverage | Da | Pokriveni su glavni DU parovi (tabela ispod) | TC-03, TC-05, TC-06, TC-07, TC-09, TC-10, TC-13, TC-14, TC-15 |
 | Path coverage | Djelimično | Potpuna pokrivenost nije moguća zbog petlji (neograničen broj puteva); pokriveno je svih 10 izvodljivih nezavisnih puteva | TC-01 do TC-10 |
 
-DU parovi (definicija → upotreba):
+Lijevo od strelice je čvor u kojem varijabla dobija vrijednost, a desno čvor u kojem se koristi:
 
 | Varijabla | Parovi | Testovi |
 |---|---|---|
@@ -116,7 +116,7 @@ DU parovi (definicija → upotreba):
 
 ### 2.2. Dizajnirani testni slučajevi (Pregled)
 
-Zapis `K1→10:5` znači da je korisnik 1 knjizi 10 dao ocjenu 5.
+Ocjene su zapisane kao korisnik→knjiga:ocjena, npr. `K1→10:5`.
 
 | ID testa | Naziv unit test metode u kodu | Ulazni parametri | Očekivani izlaz / ponašanje | Koju granu / putanju pokriva |
 |---|---|---|---|---|
@@ -139,7 +139,7 @@ Zapis `K1→10:5` znači da je korisnik 1 knjizi 10 dao ocjenu 5.
 
 ### 2.3. Dokaz izvršavanja i pokrivenosti
 
-Prošlo je svih 18 testova (16 test metoda, od kojih se TC-16 izvršava sa tri ulaza). Pokrivenost metode `TopKnjige(int, int)` je 100 % blokova i 100 % linija.
+Test Explorer prikazuje 18 uspješnih testova, jer se TC-16 pokreće za tri vrijednosti `n`. Metoda `TopKnjige(int, int)` je u potpunosti pokrivena, i po blokovima i po linijama (100 %).
 
 ![Test Runner](dodatak_izvjestaju/BerinaSabeta/test-runner.png)
 
@@ -149,7 +149,7 @@ Prošlo je svih 18 testova (16 test metoda, od kojih se TC-16 izvršava sa tri u
 
 ## 3. Code Tuning (Optimizacija performansi)
 
-**Alat korišten za mjerenje:** `Stopwatch` i `GC.GetAllocatedBytesForCurrentThread()`, 1000 poziva po verziji (projekat `DigitalniKlubCitalaca.Mjerenja.Berina`, commit `a6f157e`), uz snapshote iz Diagnostic Tools. Podaci: 1000 korisnika, 500 knjiga i oko 9800 ocjena, n = 50, minBrojOcjena = 5.
+**Alat korišten za mjerenje:** `Stopwatch` za vrijeme i `GC.GetAllocatedBytesForCurrentThread()` za memoriju (broj iteracija: 1000), a dodatno i Diagnostic Tools u Visual Studiju. Program za mjerenje je u projektu `DigitalniKlubCitalaca.Mjerenja.Berina` (commit `a6f157e`). Svaka verzija je tražila 50 najboljih od 500 knjiga, uz najmanje 5 ocjena po knjizi, a ukupno je bilo oko 9800 ocjena od 1000 korisnika.
 
 ### 3.1. Pregled primijenjenih tehnika i rezultata mjerenja
 
@@ -160,25 +160,25 @@ Prošlo je svih 18 testova (16 test metoda, od kojih se TC-16 izvršava sa tri u
 | 2. Tuning petlji: jamming – `TopKnjige2` | `7333eca` | Traženje knjiga i sabiranje ocjena spojeni su u jedan prolaz, a zbirovi se čuvaju u rječniku. | 248.4 | 64480 | 9 | 51 |
 | 3. Tuning logičkih izraza: prekid provjere čim je rezultat poznat – `TopKnjige3` | `288960d` | Kad je lista puna, knjiga koja nije bolja od posljednje odmah se preskače. | 210.4 | 64480 | 11 | 50 |
 
-Vrijeme i memorija su prosjek po pozivu (Release). Mjerenje je ponovljeno tri puta, a u tabeli je medijana. Ručno izračunate McCabe vrijednosti se u svim fazama poklapaju sa Code Metrics alatom. Regresijski testovi (`TopKnjigeVerzijeTests`) potvrđuju da sve verzije vraćaju isti rezultat kao početna metoda.
+Program sam u Release konfiguraciji pokrenula tri puta, a u tabelu upisala srednju od tri vrijednosti, preračunatu na jedan poziv. V(G) sam za svaku verziju izbrojala i ručno i dobila isto što i Code Metrics. Da verzije i dalje daju isti rezultat provjeravaju testovi u `TopKnjigeVerzijeTests`.
 
 ![Mjerenje](dodatak_izvjestaju/BerinaSabeta/mjerenje.png)
 
 ![Code Metrics - tuning](dodatak_izvjestaju/BerinaSabeta/metrike-tuning.png)
 
-**Diagnostic Tools (dva snapshota: prije i poslije 1000 poziva, Debug način, pa su vremena duža nego u tabeli):**
+**Diagnostic Tools:** prvi snapshot je napravljen prije petlje sa pozivima, a drugi poslije nje. Program je ovdje pokrenut u Debug konfiguraciji, zato je sporiji nego u tabeli.
 
 ![Snapshot - tuning 1](dodatak_izvjestaju/BerinaSabeta/snapshot-tuning1.png)
 
-Između snapshota je prošlo 73,7 s. Memorija procesa je oko 13 MB i ne raste, a heap je skoro isti (405,12 → 403,71 KB) jer se privremene strukture oslobađaju.
+**Tuning 1:** 1000 poziva je trajalo 73,7 s. Graf memorije je cijelo vrijeme ravan, na oko 13 MB, a heap je na kraju čak malo manji (405,12 → 403,71 KB), što znači da GC počisti sve što metoda privremeno napravi.
 
 ![Snapshot - tuning 2](dodatak_izvjestaju/BerinaSabeta/snapshot-tuning2.png)
 
-Između snapshota je prošlo 0,91 s umjesto 73,7 s. Memorija procesa poraste na oko 16 MB jer svaki poziv pravi rječnik, a heap ostaje skoro isti (405,48 → 403,71 KB).
+**Tuning 2:** vrijeme je palo na 0,91 s. Na početku petlje memorija skoči sa 13 na oko 16 MB, jer se u svakom pozivu pravi rječnik, i tu ostane. Heap se praktično ne mijenja (405,48 → 403,71 KB).
 
 ![Snapshot - tuning 3](dodatak_izvjestaju/BerinaSabeta/snapshot-tuning3.png)
 
-Između snapshota je prošlo 0,72 s. Memorija procesa kratko poraste do oko 21 MB, pa padne, a heap ostaje skoro isti (405,12 → 403,71 KB).
+**Tuning 3:** vrijeme je 0,72 s. Memorija nakratko dođe do oko 21 MB, pa se spusti, a heap završi na istoj vrijednosti kao kod prva dva tuninga (403,71 KB).
 
 ### 3.2. Diskusija (Performanse vs. Kvalitet koda)
 
@@ -194,7 +194,7 @@ Između snapshota je prošlo 0,72 s. Memorija procesa kratko poraste do oko 21 M
 
 ### 4.1. Pregled refaktoring koraka po checklisti
 
-Polazna verzija je `TopKnjige3` (V(G) = 11, MI = 50). V(G) i MI su vrijednosti glavne metode iz Code Metrics.
+Refaktoring je rađen nad `TopKnjige3`, koja ima V(G) = 11 i MI = 50. Zadnje dvije kolone pokazuju metrike glavne metode poslije svakog koraka.
 
 | Redni br. | Naziv refaktoring tehnike | Stavka iz checkliste (Predavanje 8-1) | Kratki opis promjene u kodu | V(G) | MI |
 |:-:|---|---|---|:-:|:-:|
@@ -213,7 +213,7 @@ Polazna verzija je `TopKnjige3` (V(G) = 11, MI = 50). V(G) i MI su vrijednosti g
 | Broj linija koda (LOC) | 41 | 16 | −25 |
 | Indeks održavanja (MI) | 50 | 64 | +14 |
 
-Metrike se odnose na glavnu metodu. Metode izdvojene iz nje:
+U tabeli je samo glavna metoda. Pomoćne metode imaju ove vrijednosti:
 
 | Metoda | V(G) | LOC | MI |
 |---|:-:|:-:|:-:|
@@ -223,7 +223,7 @@ Metrike se odnose na glavnu metodu. Metode izdvojene iz nje:
 | `NeUlaziURang` | 2 | 2 | 88 |
 | `NadjiPoziciju` | 3 | 7 | 76 |
 
-Glavna metoda i izdvojene metode zajedno imaju 50 linija, umjesto 41. Vrijeme izvršavanja konačne verzije je 206.0 µs i 65080 B, približno kao poslije tuninga.
+Koda je ukupno malo više nego prije (50 linija umjesto 41), ali je podijeljen u kratke metode. Konačna verzija treba 206.0 µs i 65080 B po pozivu, znači skoro isto kao `TopKnjige3`.
 
 **Screenshot finalnog stanja Code Metrics alata:**
 
