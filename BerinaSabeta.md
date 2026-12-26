@@ -35,6 +35,7 @@ Ručni proračun:
 
 - V(G) = e − n + 2p = 33 − 23 + 2 · 1 = **12**
 - V(G) = broj binarnih odluka + 1 = 11 + 1 = **12** (čvorovi 1, 2, 5, 6, 9, 11, 12, 14, 16, 17 i 20)
+- V(G) = broj regija = 11 zatvorenih + 1 vanjska = **12**
 
 ### 1.2. Kontrolni graf i IDE Code Metrics
 
@@ -80,7 +81,7 @@ V(G) = 12 je gornja granica broja nezavisnih puteva, a izvodljivo ih je 10. Dva 
 
 ### 1.3. Diskusija kvaliteta koda
 
-**Kratka analiza:** Kompleksnost metode je 12, pa mi je samo za nezavisne puteve trebalo 10 testova. MI je 49, što znači da metoda nije baš laka za održavanje, iako je Visual Studio označava zeleno. Najveći problem je što sve radi na jednom mjestu: provjerava parametre, traži knjige, sabira ocjene i rangira, a uz to ima petlju u petlji.
+**Kratka analiza:** V(G) je 12, znači malo iznad preporučene granice od 10, i samo za nezavisne puteve mi je trebalo 10 testova. MI je 49, a tek od 65 se metoda smatra umjerenom za održavanje, tako da ova spada u teške. Najveći problem je što sve radi na jednom mjestu: provjerava parametre, traži knjige, sabira ocjene i rangira, a uz to ima petlju u petlji.
 
 ---
 
@@ -98,7 +99,7 @@ Testovi su u `DigitalniKlubCitalaca.Tests/Berina/TopKnjigeWhiteBoxTests.cs`.
 | Branch (Decision) coverage | Da | / | TC-01 do TC-09 (sve 33 grane), dodatno TC-11, TC-14 i TC-16 |
 | Condition coverage | Da | Dva složena uslova: validacija (1, 2) i petlja `while` (16, 17) | TC-01, TC-02, TC-03; TC-05, TC-07, TC-08; TC-12 (jednakost) |
 | MCDC coverage | Da | Po 2 uslova, pa N + 1 = 3 testa. Validacija: (T, –), (F, T), (F, F); `while`: (F, –), (T, T), (T, F) | TC-01, TC-02, TC-03; TC-05, TC-07, TC-08 |
-| Loop coverage | Da | Petlja 11 se ne može izvršiti 0 puta, jer se do nje dolazi samo ako postoji bar jedna ocjena | TC-03 (0), TC-05 (1), TC-06 i TC-07 (2), TC-13 i TC-15 (više prolaza) |
+| Loop coverage | Da | Petlje nemaju fiksan maksimum, pa se n−1, n, n+1 ne testira. Petlja 11 se ne može izvršiti 0 puta, jer se do nje dolazi samo ako postoji bar jedna ocjena | TC-03 (0), TC-05 (1), TC-06 (unutrašnja petlja 11: 2, vanjska na minimumu), TC-07 (vanjska: 2), TC-13 i TC-15 (više prolaza) |
 | Data flow coverage | Da | Pokriveni su glavni DU parovi (tabela ispod) | TC-03, TC-05, TC-06, TC-07, TC-09, TC-10, TC-13, TC-14, TC-15 |
 | Path coverage | Djelimično | Potpuna pokrivenost nije moguća zbog petlji (neograničen broj puteva); pokriveno je svih 10 izvodljivih nezavisnih puteva | TC-01 do TC-10 |
 
@@ -155,9 +156,9 @@ Prošlo je svih 18 testova (16 test metoda, od kojih se TC-16 izvršava sa tri u
 | Faza / Tehnika tuninga | Git Commit Hash | Opis izmjene (1 rečenica) | Vrijeme izvršavanja (µs) | Alocirana memorija (B) | McCabe (V(G)) | Indeks održavanja (MI) |
 |---|:-:|---|:-:|:-:|:-:|:-:|
 | 0. Baseline (prije tuninga) | `efd56c8` | Početno stanje metode | 21351.9 | 7088 | 12 | 49 |
-| 1. Efikasnija struktura podataka – `TopKnjige1` | `4c4bf15` | Lista knjiga i provjera `Contains` zamijenjene su sa `HashSet`. | 18741.5 | 30496 | 11 | 50 |
-| 2. Jamming – `TopKnjige2` | `7333eca` | Traženje knjiga i sabiranje ocjena spojeni su u jedan prolaz, a zbirovi se čuvaju u rječniku. | 248.4 | 64480 | 9 | 51 |
-| 3. Prekid kad je odgovor poznat – `TopKnjige3` | `288960d` | Kad je lista puna, knjiga koja nije bolja od posljednje odmah se preskače. | 210.4 | 64480 | 11 | 50 |
+| 1. Tuning podataka: indeksna struktura za bržu pretragu – `TopKnjige1` | `4c4bf15` | Lista knjiga i provjera `Contains` zamijenjene su sa `HashSet`. | 18741.5 | 30496 | 11 | 50 |
+| 2. Tuning petlji: jamming – `TopKnjige2` | `7333eca` | Traženje knjiga i sabiranje ocjena spojeni su u jedan prolaz, a zbirovi se čuvaju u rječniku. | 248.4 | 64480 | 9 | 51 |
+| 3. Tuning logičkih izraza: prekid provjere čim je rezultat poznat – `TopKnjige3` | `288960d` | Kad je lista puna, knjiga koja nije bolja od posljednje odmah se preskače. | 210.4 | 64480 | 11 | 50 |
 
 Vrijeme i memorija su prosjek po pozivu (Release). Mjerenje je ponovljeno tri puta, a u tabeli je medijana. Ručno izračunate McCabe vrijednosti se u svim fazama poklapaju sa Code Metrics alatom. Regresijski testovi (`TopKnjigeVerzijeTests`) potvrđuju da sve verzije vraćaju isti rezultat kao početna metoda.
 
@@ -200,8 +201,9 @@ Polazna verzija je `TopKnjige3` (V(G) = 11, MI = 50). V(G) i MI su vrijednosti g
 | 1. | Replace Magic Number (`TopKnjigeRefaktoring1`) | Data Level – *Replace a magic number with a named constant* | Broj 1 u `Math.Round` zamijenjen konstantom `BrojDecimala` | 11 | 50 |
 | 2. | Rename Variable (`TopKnjigeRefaktoring1`) | Data Level – *Rename a variable with a clearer or more informative name* | `n` → `brojKnjiga`, `novi` → `rangKnjige`, `zbirovi` → `zbirPoKnjizi`, `o` → `ocjena` | 11 | ↑ isto |
 | 3. | Introduce Intermediate Variable (`TopKnjigeRefaktoring1`) | Data Level – *Introduce an intermediate variable* | Složeni uslov za preskakanje izdvojen u varijablu `neUlaziURang` | 11 | ↑ isto |
-| 4. | Introduce Object (`TopKnjigeRefaktoring2`) | Data Level – *Convert a data primitive to a class* | Povezane liste `rezultat` i `rang` spojene u jednu listu objekata `StavkaRanga` | 11 | 51 |
-| 5. | Extract Method (`TopKnjigeRefaktoring3`) | Routine Level – *Extract a routine* | Izdvojene `ProvjeriTopParametre`, `SaberiPoKnjigama`, `UbaciURang`, `NeUlaziURang` i `NadjiPoziciju` | 3 | 64 |
+| 4. | Introduce Object (`TopKnjigeRefaktoring2`) | Data Level – *Convert a data primitive to a class* (code smell: povezani podaci nisu organizovani u klase) | Povezane liste `rezultat` i `rang` spojene u jednu listu objekata `StavkaRanga` | 11 | 51 |
+| 5. | Extract Method (`TopKnjigeRefaktoring3`) | Routine Level – *Extract a routine* | Izdvojene `ProvjeriTopParametre`, `SaberiPoKnjigama`, `UbaciURang` i `NadjiPoziciju` | 3 | 64 |
+| 6. | Extract Boolean Function (`TopKnjigeRefaktoring3`) | Statement Level – *Move a complex boolean expression into a well-named boolean function* | Složeni uslov za preskakanje izdvojen u metodu `NeUlaziURang` | 3 | ↑ isto |
 
 ### 4.2. Poređenje metrika (Poslije tuninga vs. Poslije refaktoringa)
 
@@ -229,4 +231,4 @@ Glavna metoda i izdvojene metode zajedno imaju 50 linija, umjesto 41. Vrijeme iz
 
 ### 4.3. Zaključak o refaktoringu
 
-**Kratka analiza:** Najviše je pomoglo izdvajanje dijelova u manje metode, pa je V(G) glavne metode pao sa 11 na 3, a MI porastao sa 50 na 64. Uslovi nisu nestali, samo su raspoređeni, i sada nijedna metoda nema V(G) veći od 3. Regresijski testovi prolaze i vrijeme je ostalo skoro isto, tako da refaktoring nije ništa pokvario.
+**Kratka analiza:** Najviše je pomoglo izdvajanje dijelova u manje metode, pa je V(G) glavne metode pao sa 11 na 3, a MI porastao sa 50 na 64, skoro do granice od 65 za umjereno održavanje. Uslovi nisu nestali, samo su raspoređeni, i sada nijedna metoda nema V(G) veći od 3. Regresijski testovi prolaze i vrijeme je ostalo skoro isto, tako da refaktoring nije ništa pokvario.
