@@ -169,9 +169,9 @@ Zajednički prikaz završnih metrika sadrži sve numerisane verzije. Nakon svake
 
 ### 3.2. Diskusija (Performanse vs. Kvalitet koda)
 
-Najveće ubrzanje s filterom ostvareno je uvođenjem `HashSet<int>`, jer više nije potrebno linearno pretraživati odabrane članove za svaki glas. Spajanjem petlji uklonjene su alokacije privremene liste, iako je izmjereno vrijeme s filterom poraslo u odnosu na prvu optimizaciju. Treća optimizacija uklanja ponovljenu provjeru filtera i donosi dodatno ubrzanje, ali zbog razdvajanja putanja broj linija porastao je sa 46 na 64, a MI je opao sa 55 na 51.
+**Git commit hash sa implementiranim promjenama:** `aae3f3c`
 
-U odnosu na početnu verziju, nakon treće optimizacije vrijeme je smanjeno za približno 58,4% bez filtera i 97,6% s filterom. Bez filtera više nema zabilježenih novih alokacija po pozivu, dok je s filterom memorija smanjena sa 40384 B na 8488 B. Ciklomatska kompleksnost smanjena je sa 11 na 10. Rezultati pokazuju da brži kod nije nužno i pregledniji, zbog čega je izvršen refaktoring.
+Najveće ubrzanje s filterom ostvareno je uvođenjem `HashSet<int>`, jer više nije potrebno linearno pretraživati odabrane članove za svaki glas. Spajanjem petlji uklonjene su alokacije privremene liste, iako je izmjereno vrijeme s filterom poraslo u odnosu na prvu optimizaciju. Treća optimizacija uklanja ponovljenu provjeru filtera i donosi dodatno ubrzanje, pa je u odnosu na početnu verziju vrijeme smanjeno za približno 58,4% bez filtera i 97,6% s filterom, dok je alocirana memorija smanjena sa 16600 B na 0 B, odnosno sa 40384 B na 8488 B. Ciklomatska kompleksnost smanjena je sa 11 na 10, ali je zbog razdvajanja putanja u trećoj optimizaciji broj linija porastao sa 46 na 64, a MI opao sa 55 na 51, što ukazuje na potrebu za refaktoringom.
 
 ## 4. Refaktoring
 
@@ -211,4 +211,4 @@ Tabela prikazuje metrike glavne metode. Pomoćne metode `PrebrojGlasoveBezFilter
 
 ### 4.3. Zaključak o refaktoringu
 
-Refaktoringom je poboljšana čitljivost glavne metode, a indeks održavanja porastao je sa 51 na 59. Smanjenje njene kompleksnosti sa 10 na 5 rezultat je izdvajanja logike u dvije pomoćne metode, a ne uklanjanja svih odluka. U odnosu na početnu verziju, završno vrijeme izvršavanja smanjeno je za 58,27% bez filtera i 97,76% s filterom, uz zadržane uštede memorije. Nakon refaktoringa svih 501 testova je uspješno izvršeno, a 16 ciljanih testova pokriva 100% linija i grana glavne i obje pomoćne metode.
+Refaktoringom je poboljšana čitljivost glavne metode i indeks održavanja porastao je sa 51 na 59, dok je smanjenje njene kompleksnosti sa 10 na 5 rezultat izdvajanja logike u dvije pomoćne metode, a ne uklanjanja svih odluka. U odnosu na početnu verziju, završno vrijeme izvršavanja smanjeno je za 58,27% bez filtera i 97,76% s filterom, uz zadržane uštede memorije. Nakon refaktoringa svih 501 testova je uspješno izvršeno, a 16 ciljanih testova pokriva 100% linija i grana glavne i obje pomoćne metode.
