@@ -229,4 +229,4 @@ Sa izdvojenim metodama konačna verzija ima ukupno 50 linija, umjesto 60. Vrijem
 
 ### 4.3. Zaključak o refaktoringu
 
-***Kratka analiza:** Podijelila sam metodu na više manjih, pa je V(G) glavne metode pao sa 12 na 2, a MI porastao sa 45 na 66. Uslovi nisu nestali, nego su raspoređeni po metodama, a najveći V(G) je sada 4. Svih 15 regresijskih testova prolazi, znači da metoda i dalje daje iste rezultate.
+**Kratka analiza:** Podijelila sam metodu na više manjih, pa je V(G) glavne metode pao sa 12 na 2, a MI porastao sa 45 na 66. Uslovi nisu nestali, nego su raspoređeni po metodama, a najveći V(G) je sada 4. Svih 15 regresijskih testova prolazi, znači da metoda i dalje daje iste rezultate.
