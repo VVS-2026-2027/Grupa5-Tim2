@@ -19,7 +19,7 @@ Proširenjem metode postignuta je ciklomatska kompleksnost 9, uz očuvanje posto
 
 **Početni Git commit hash (baseline):** `7815a54`
 
-### 1.1. Poređenje ručnog proračuna i Code Metrics alata
+### 1.1. Poređenje ručnog proračuna i IDE alata
 
 | Metrika | Ručni proračun | Rezultat alata | Napomena |
 |---|---:|---:|---|
@@ -27,6 +27,7 @@ Proširenjem metode postignuta je ciklomatska kompleksnost 9, uz očuvanje posto
 | Broj linija koda (LOC) | 58 | – | Zasebno prebrojavanje |
 | Indeks održavanja (MI) | – | 43 | |
 | Class Coupling | – | 23 | |
+| Dubina nasljeđivanja (DIT) | 3 | – | Ručno   određena za klasu CitalackaGrupaController |
 
 Ručni proračun za glavni kontrolni graf:
 
@@ -46,7 +47,7 @@ V(G) = 7 + 1 + 1 = **9**
 
 Dobijeni rezultat odgovara rezultatu Roslyn Code Metrics analize.
 
-### 1.2. Kontrolni graf i Code Metrics
+### 1.2. Kontrolni graf i IDE Code Metrics
 
 **Rukom nacrtan kontrolni graf:**
 
@@ -106,17 +107,17 @@ Testovi se nalaze u:
 
 Za testiranje sam koristila MSTest, EF Core InMemory bazu i Moq za simulaciju prijavljenog korisnika.
 
-### 2.1. Primijenjene tehnike testiranja
+### 2.1. Primijenjene tehnike i pokrivenost (Code Coverage)
 
-| Tehnika | Primjenjivost | Obrazloženje i testovi |
-|---|---|---|
-| Statement Coverage | Da | WB01–WB14 |
-| Branch Coverage | Da | WB01–WB10, različiti ishodi grananja |
-| Condition Coverage | Da | WB04–WB13, kombinacije uslova |
-| MC/DC Coverage | Djelimično | WB08–WB10, kombinacije while uslova |
-| Loop Coverage | Da | WB02–WB04, WB08–WB11 |
-| Data Flow Coverage | Djelimično | WB09, WB10 i WB14 |
-| Path Coverage | Djelimično | P1–P7; potpuna pokrivenost nije moguća zbog petlji |
+| Tehnika testiranja | Primjenjiva (Da/Ne) | Obrazloženje | Nazivi unit test metoda u kodu |
+|---|---|---|---|
+| Statement Coverage | Da | Pokrivenost naredbi metode | `WB01_NeprijavljenKorisnik`, `WB14_ViewBagVrijednosti` i ostali WB testovi |
+| Branch (Decision) Coverage | Da | Provjera različitih ishoda grananja | `WB01_NeprijavljenKorisnik`, `WB04_SamoRegija`, `WB05_SamoZanr`, `WB06_ObaFiltera` |
+| Condition Coverage | Da | Provjera pojedinačnih uslova i njihovih kombinacija | `WB07_PrazniFilteri`, `WB08_VecSortiraneGrupe`, `WB09_ObrnutoSortiraneGrupe`, `WB12_PostojeceClanstvo`, `WB13_ZahtjevNaCekanju` |
+| MC/DC Coverage | Da | Djelimično primijenjena na složeni while uslov | `WB08_VecSortiraneGrupe`, `WB09_ObrnutoSortiraneGrupe`, `WB10_DjelimicnoSortiraneGrupe` |
+| Loop Coverage | Da | Nula, jedan i više prolaza kroz petlje | `WB02_PraznaLista`, `WB03_JednaGrupa`, `WB04_SamoRegija`, `WB09_ObrnutoSortiraneGrupe` |
+| Data Flow Coverage | Da | Provjerene odabrane definicije i upotrebe varijabli | `WB09_ObrnutoSortiraneGrupe`, `WB10_DjelimicnoSortiraneGrupe`, `WB14_ViewBagVrijednosti` |
+| Path Coverage | Da | Odabrane putanje; potpuna pokrivenost nije moguća zbog neograničenog broja prolaza kroz petlje | `WB01_NeprijavljenKorisnik`, `WB02_PraznaLista`, `WB04_SamoRegija`, `WB05_SamoZanr`, `WB08_VecSortiraneGrupe`, `WB09_ObrnutoSortiraneGrupe`, `WB10_DjelimicnoSortiraneGrupe` |
 
 Potpuna MC/DC pokrivenost LINQ predikata i svih DU parova nije zasebno izmjerena.
 
@@ -129,24 +130,26 @@ Primjeri definicije i upotrebe podataka:
 | mojeGrupe, mojiZahtjevi | Dohvatanje ID-jeva i isključivanje grupa | WB12, WB13 |
 | regija, zanr | Ulazni parametri, filtriranje i ViewBag | WB04–WB07, WB14 |
 
-### 2.2. Pregled testnih slučajeva
+### 2.2. Dizajnirani testni slučajevi (Pregled)
 
-| ID | Testni slučaj | Očekivani rezultat |
-|---|---|---|
-| WB01 | Neprijavljen korisnik | Preusmjeravanje na prijavu |
-| WB02 | Prazna lista | Prazan rezultat |
-| WB03 | Jedna grupa | [1] |
-| WB04 | Samo filter regije | [3, 1] |
-| WB05 | Samo filter žanra | [3, 1] |
-| WB06 | Oba filtera | [1] |
-| WB07 | Filteri sa razmacima | [2, 1] |
-| WB08 | Već sortirane grupe | [1, 2, 3] |
-| WB09 | Obrnuto sortirane grupe | [4, 3, 2, 1] |
-| WB10 | Djelimično sortirane grupe | [1, 3, 2] |
-| WB11 | Jednaki datumi | Obje grupe prisutne |
-| WB12 | Postojeće članstvo | Grupa 1 je isključena |
-| WB13 | Zahtjev na čekanju | Grupa 2 je isključena |
-| WB14 | ViewBag vrijednosti | Ispravne vrijednosti filtera |
+| ID testa | Naziv unit test metode u kodu | Ulazni parametri i testni podaci | Očekivani izlaz / ponašanje | Grana / putanja CFG-a |
+|---|---|---|---|---|
+| WB01 | `WB01_NeprijavljenKorisnik` | Korisnik = null, regija = null, zanr = null | Redirect na /Account/Login, area Identity | P1 |
+| WB02 | `WB02_PraznaLista` | Prijavljen korisnik, regija = null, zanr = null, 0 grupa | Prazna lista | P2 |
+| WB03 | `WB03_JednaGrupa` | regija = null, zanr = null, grupa 1 | [1] | P2 |
+| WB04 | `WB04_SamoRegija` | regija = Sarajevo, zanr = null; Sarajevo, Mostar, Sarajevo | [3, 1] | P3 |
+| WB05 | `WB05_SamoZanr` | regija = null, zanr = Krimi; Krimi, Roman, Krimi | [3, 1] | P4 |
+| WB06 | `WB06_ObaFiltera` | regija = Sarajevo, zanr = Krimi; Sarajevo/Krimi, Mostar/Krimi, Sarajevo/Roman | [1] | 1-2-4-5-6-7-8-9-10-17-18 |
+| WB07 | `WB07_PrazniFilteri` | regija = "   ", zanr = "   ", dani kreiranja: 1, 2 | [2, 1] | 1-2-4-5-7-9-10-11-12-13-14-12-15-16-10-17-18 |
+| WB08 | `WB08_VecSortiraneGrupe` | regija = null, zanr = null, dani kreiranja: 3, 2, 1 | [1, 2, 3] | P5 |
+| WB09 | `WB09_ObrnutoSortiraneGrupe` | regija = null, zanr = null, dani kreiranja: 1, 2, 3, 4 | [4, 3, 2, 1] | P6 |
+| WB10 | `WB10_DjelimicnoSortiraneGrupe` | regija = null, zanr = null, dani kreiranja: 5, 1, 3 | [1, 3, 2] | P7 |
+| WB11 | `WB11_JednakiDatumi` | regija = null, zanr = null, obje grupe kreirane 5.1.2026. | Obje grupe prisutne | 1-2-4-5-7-9-10-11-12-13-15-16-10-17-18 |
+| WB12 | `WB12_PostojeceClanstvo` | regija = null, zanr = null, članstvo u grupi 1 | [2] | P2 |
+| WB13 | `WB13_ZahtjevNaCekanju` | regija = null, zanr = null, zahtjev za grupu 2 na čekanju | [1] | P2 |
+| WB14 | `WB14_ViewBagVrijednosti` | regija = Sarajevo, zanr = Krimi; Sarajevo/Krimi, Mostar/Roman, Sarajevo/Krimi | Odabrani filteri: Sarajevo i Krimi; regije: Mostar, Sarajevo; žanrovi: Krimi, Roman | 1-2-4-5-6-7-8-9-10-11-12-13-14-12-15-16-10-17-18 |
+
+Oznake P1–P7 odgovaraju putanjama prethodno definisanim u poglavlju 1.2. Putanje se odnose na glavni kontrolni graf i redoslijed testnih podataka u InMemory okruženju.
 
 ### 2.3. Dokaz izvršavanja i pokrivenosti
 
@@ -175,7 +178,7 @@ U svim fazama korišteno je:
 - Fiksno sjeme generatora slučajnih brojeva
 - EF Core InMemory baza
 
-### 3.1. Pregled primijenjenih tehnika i rezultata
+### 3.1. Pregled primijenjenih tehnika i rezultata mjerenja
 
 | Faza / Tehnika | Git Commit Hash | Opis izmjene | Vrijeme (ms) | Memorija (B) | V(G) | MI |
 |---|---|---|---:|---:|---:|---:|
@@ -230,15 +233,17 @@ Regresijski testovi nalaze se u fajlu `DostupneGrupeVerzijeTests.cs`. Nakon svak
 
 Nakon Tuning 1 prošlo je 7 testova, nakon Tuning 2 ukupno 15, a nakon Tuning 3 ukupno 22 regresijska testa.
 
-### 3.2. Diskusija rezultata
+### 3.2. Diskusija (Performanse vs. Kvalitet koda)
 
-Prosječno vrijeme izvršavanja smanjeno je sa 1,2579 ms na 1,0991 ms, što predstavlja poboljšanje od približno 12,62% u prikazanim mjerenjima.
+**Git commit hash sa implementiranim promjenama:** `43f5d5f`
 
-Najveće pojedinačno smanjenje vremena ostvareno je uvođenjem HashSet strukture. Alocirana memorija neznatno je povećana.
+Prosječno vrijeme izvršavanja smanjeno je sa 1,2579 ms na 1,0991 ms, što predstavlja poboljšanje od približno 12,62%.
 
-Ciklomatska kompleksnost nakon druge optimizacije smanjena je na 8, dok nakon treće ponovo iznosi 9. Indeks održavanja smanjen je sa 43 na 40.
+Najveće pojedinačno smanjenje vremena ostvareno je uvođenjem HashSet strukture, uz neznatno povećanje alocirane memorije.
 
-Rezultati se odnose na testno InMemory okruženje i mogu se razlikovati pri ponovljenim mjerenjima ili korištenju stvarne baze podataka.
+Objedinjavanjem provjera pripadnosti skupu kompleksnost je smanjena na 8, dok je uvođenjem binarne pretrage ponovo povećana na 9, a dodatna logika optimizacija doprinijela je smanjenju indeksa održavanja sa 43 na 40.
+
+Rezultati se odnose na InMemory okruženje i mogu se razlikovati pri ponovljenim mjerenjima ili korištenju stvarne baze podataka.
 
 ---
 
@@ -256,7 +261,7 @@ Polazna verzija za refaktoring bila je `DostupneGrupe3`. Refaktorisana metoda no
 | 2 | Extract Method | Routine Level – Extract a routine | Izdvojena metoda `SortirajGrupePoDatumu` |
 | 3 | Rename Variable | Data Level – Rename a variable with a clearer or more informative name | Varijable `lijevo` i `desno` preimenovane u `donjaGranica` i `gornjaGranica` |
 
-### 4.2. Poređenje metrika
+### 4.2. Poređenje metrika (Poslije tuninga vs. Poslije refaktoringa)
 
 | Metrika | Poslije tuninga | Poslije refaktoringa | Promjena |
 |---|---:|---:|---:|
@@ -276,14 +281,12 @@ Polazna verzija za refaktoring bila je `DostupneGrupe3`. Refaktorisana metoda no
 
 ### 4.3. Zaključak o refaktoringu
 
-Izdvajanjem pomoćnih metoda poboljšana je preglednost glavne metode. Ciklomatska kompleksnost smanjena je sa 9 na 4, a indeks održavanja povećan sa 40 na 49.
+Izdvajanjem pomoćnih metoda poboljšana je preglednost glavne metode, čija je ciklomatska kompleksnost smanjena sa 9 na 4, a indeks održavanja povećan sa 40 na 49.
 
-Ukupan broj linija glavne i pomoćnih metoda iznosi 86, u odnosu na 75 prije refaktoringa. Iako je ukupan broj linija povećan, odgovornosti su jasnije razdvojene.
+Iako je ukupan broj linija koda povećan sa 75 na 86, odgovornosti metoda su jasnije razdvojene.
 
-Nakon refaktoringa uspješno je izvršeno svih 29 regresijskih testova i svih 528 testova cijelog projekta.
+Svih 29 regresijskih testova i 528 testova cijelog projekta uspješno je izvršeno, čime je potvrđeno očuvanje ponašanja za provjerene slučajeve, dok performanse nakon refaktoringa nisu zasebno mjerene.
 
 ![Regresijski testovi nakon refaktoringa](dodatak_izvjestaju/AminaPestalic/TestRunner_Refactored_Regresija.png)
 
 ![Završno testiranje](dodatak_izvjestaju/AminaPestalic/TestRunner_Refactored.png)
-
-Regresijski testovi potvrđuju očuvanje ponašanja metode za provjerene slučajeve. Performanse nakon refaktoringa nisu zasebno mjerene.
